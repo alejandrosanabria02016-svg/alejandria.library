@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alejandría Library</title>
+<meta name="claude:search" content="Prototipo minimalista de biblioteca digital y diario de lectura. Explora libros por género, guarda una estantería y anota progreso, estrellas, frases y reflexiones. Inspirado en librerías clásicas y en una noche estrellada azul con toques dorados.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0a0e1f;--linea:#1f2846;--oro:#c9a96e;--violeta:#6f5fb8;--texto:#e9e4d6;--tenue:#8d91a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.7 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.6rem,8vw,4.6rem);letter-spacing:.01em}h2{font-size:2.1rem}h3{font-size:1.4rem}
+p{margin:0 0 1em;color:var(--tenue)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(10,14,31,.92);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav a{padding:16px 8px;color:var(--tenue);text-decoration:none;font-size:13px;letter-spacing:.02em}
+nav a.on{color:var(--oro)}
+main{max-width:860px;margin:0 auto;padding:48px 22px 120px}
+@media(min-width:800px){nav{top:0;bottom:auto;justify-content:center;gap:40px;border:0;border-bottom:1px solid var(--linea);padding-top:env(safe-area-inset-top,0px)}nav a{padding:20px 0}main{padding-top:110px}}
+button,input,select,textarea{font:inherit;color:var(--texto);background:transparent;border:0;border-bottom:1px solid var(--linea);padding:10px 2px;max-width:100%;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--oro)}
+button,.btn{cursor:pointer;color:var(--oro);text-decoration:none;display:inline-block;padding:8px 0;border-bottom:1px solid var(--oro)}
+button.sec{color:var(--tenue);border-color:var(--linea)}
+:focus-visible{outline:1px solid var(--violeta);outline-offset:4px}
+body{overflow-x:hidden}
+.entradas{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;background:none;border:0;padding:0;margin:40px 0 56px}
+.entradas a{display:block;text-align:left;padding:22px 0;border-bottom:1px solid var(--linea);color:var(--texto);font-size:13px;letter-spacing:0}
+@media(min-width:800px){.entradas{padding:0;border:0;gap:0 28px}.entradas a{padding:22px 0}}
+.entradas h3{margin:0;color:var(--oro)}.entradas small{color:var(--tenue)}
+.generos{display:flex;flex-wrap:wrap;gap:28px}
+.cielo{position:relative;width:100vw;margin:-48px 0 0 calc(50% - 50vw);height:calc(100vh - 130px);min-height:520px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 22px 90px;overflow:hidden}
+.cielo canvas{position:absolute;inset:0;width:100%;height:100%}
+.cielo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 36% at 50% 44%,#0a0e1fe6 30%,transparent)}
+.cielo h1,.cielo p,.cielo .btn{position:relative;z-index:1}
+.cielo p{color:var(--texto);max-width:30ch}
+.repisa{position:absolute;z-index:1;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:6px solid #3b2a1c}
+.repisa i{flex:0 0 18px;border-radius:2px 2px 0 0;border-top:8px solid #c9a96e88}
+.tapa{aspect-ratio:2/3;max-width:170px;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;margin-bottom:10px;border-radius:2px 8px 8px 2px;border-left:6px solid #0006;box-shadow:0 14px 28px #0008;font:600 1.35rem/1.15 "Cormorant Garamond",Georgia,serif;color:#f4ecd8}
+.estante{border-top:1px solid var(--oro);margin-top:40px;padding-top:12px}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid var(--linea)}
+.fila small{color:var(--tenue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:36px 28px;margin-top:28px}
+.ficha{display:flex;flex-direction:column;gap:6px}
+.ficha h3{margin:0}
+.ficha button{align-self:flex-start;margin-top:10px}
+.barra{height:1px;background:var(--linea);margin:14px 0 26px;position:relative}
+.barra i{position:absolute;left:0;top:-1px;height:3px;background:var(--oro);display:block}
+label{display:block;margin:22px 0 2px;color:var(--tenue);font-size:13px;letter-spacing:.03em}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 28px}
+textarea{width:100%;min-height:96px;border:1px solid var(--linea);padding:12px;margin-top:4px}
+.estrellas{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--linea);padding:4px 0}
+.estrellas button{border:0;padding:6px 2px;color:#3a4266;font-size:18px}
+.estrellas button.on{color:var(--oro)}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const libros=[
+["Don Quijote de la Mancha","Miguel de Cervantes","Clásico","Un hidalgo decide ser caballero andante y sale a buscar aventuras."],
+["Orgullo y prejuicio","Jane Austen","Romance","Elizabeth Bennet y el señor Darcy aprenden a mirar más allá de la primera impresión."],
+["María","Jorge Isaacs","Romance","Un amor juvenil marcado por la distancia en el Valle del Cauca."],
+["Frankenstein","Mary Shelley","Terror","Un científico da vida a una criatura y huye de su responsabilidad."],
+["Drácula","Bram Stoker","Terror","Cartas y diarios reconstruyen la lucha contra un conde vampiro."],
+["La Odisea","Homero","Aventura","El largo regreso de Odiseo a Ítaca."],
+["Jane Eyre","Charlotte Brontë","Romance","Una institutriz defiende su dignidad mientras se enamora."],
+["Veinte mil leguas de viaje submarino","Julio Verne","Aventura","Un viaje por los océanos a bordo del Nautilus."],
+["La isla del tesoro","Robert Louis Stevenson","Aventura","Un muchacho, un mapa y una tripulación de piratas."],
+["El conde de Montecristo","Alexandre Dumas","Aventura","Un hombre encarcelado injustamente regresa para vengarse."],
+["Cumbres borrascosas","Emily Brontë","Romance","Una pasión destructiva marca a dos familias en los páramos."],
+["Persuasión","Jane Austen","Romance","Anne Elliot se reencuentra con el hombre que rechazó años atrás."],
+["Bajo la misma estrella","John Green","Juvenil","Dos adolescentes con cáncer se enamoran."],
+["El principito","Antoine de Saint-Exupéry","Juvenil","Un niño de otro planeta enseña a un aviador a mirar de nuevo."],
+["Mujercitas","Louisa May Alcott","Juvenil","Cuatro hermanas crecen y buscan su propio camino."],
+["El hobbit","J. R. R. Tolkien","Fantasía","Bilbo sale de casa para recuperar un tesoro custodiado por un dragón."],
+["Alicia en el país de las maravillas","Lewis Carroll","Fantasía","Una niña cae en un mundo donde la lógica se tuerce."],
+["El nombre del viento","Patrick Rothfuss","Fantasía","Kvothe cuenta cómo se convirtió en leyenda."],
+["Una corte de rosas y espinas","Sarah J. Maas","Fantasía","Una cazadora es llevada al reino de las hadas."],
+["Dune","Frank Herbert","Ciencia ficción","La lucha por un planeta desértico que guarda un recurso vital."],
+["Fundación","Isaac Asimov","Ciencia ficción","Un científico prevé la caída de un imperio galáctico."],
+["La máquina del tiempo","H. G. Wells","Ciencia ficción","Un inventor viaja a un futuro remoto."],
+["1984","George Orwell","Distopía","Un hombre intenta pensar libremente bajo vigilancia total."],
+["Fahrenheit 451","Ray Bradbury","Distopía","Un bombero encargado de quemar libros empieza a dudar."],
+["Los juegos del hambre","Suzanne Collins","Distopía","Katniss se ofrece a un combate televisado para salvar a su hermana."],
+["Estudio en escarlata","Arthur Conan Doyle","Misterio","El primer caso de Sherlock Holmes y el doctor Watson."],
+["Asesinato en el Orient Express","Agatha Christie","Misterio","Un crimen en un tren detenido por la nieve."],
+["La sombra del viento","Carlos Ruiz Zafón","Misterio","Un joven investiga a un autor cuyos libros alguien está quemando."],
+["Cien años de soledad","Gabriel García Márquez","Realismo mágico","Siete generaciones de los Buendía en Macondo."],
+["Pedro Páramo","Juan Rulfo","Realismo mágico","Un hijo busca a su padre en un pueblo lleno de voces."],
+["La casa de los espíritus","Isabel Allende","Realismo mágico","La historia de una familia a través de sus mujeres."],
+["Meditaciones","Marco Aurelio","Filosofía","Notas de un emperador sobre cómo vivir con serenidad."],
+["El mito de Sísifo","Albert Camus","Filosofía","Un ensayo sobre el sentido y el absurdo."],
+["El diario de Ana Frank","Ana Frank","Historia","El testimonio de una joven escondida durante la ocupación nazi."],
+["Sapiens","Yuval Noah Harari","Historia","Un recorrido por la historia de la humanidad."],
+["It","Stephen King","Terror","Un grupo de amigos enfrenta el mal que acecha su pueblo."],
+["Crimen y castigo","Fiódor Dostoievski","Clásico","Un estudiante carga con la culpa de su crimen."]];
+const mas={
+"Clásico":"León Tolstói:Guerra y paz;Anna Karénina;La muerte de Iván Ilich|Fiódor Dostoievski:Los hermanos Karamázov;El idiota;Los demonios;El jugador|Charles Dickens:Oliver Twist;David Copperfield;Grandes esperanzas;Historia de dos ciudades|Victor Hugo:Los miserables;Nuestra Señora de París|Gustave Flaubert:Madame Bovary|Stendhal:Rojo y negro;La cartuja de Parma|Honoré de Balzac:Papá Goriot;Eugenia Grandet|Homero:La Ilíada|Virgilio:La Eneida|Dante Alighieri:La divina comedia|William Shakespeare:Hamlet;Macbeth;Otelo;El rey Lear|Franz Kafka:La metamorfosis;El proceso;El castillo|Herman Melville:Moby Dick|Mark Twain:Las aventuras de Huckleberry Finn|Nathaniel Hawthorne:La letra escarlata|F. Scott Fitzgerald:El gran Gatsby|Ernest Hemingway:El viejo y el mar;Adiós a las armas|John Steinbeck:De ratones y hombres;Las uvas de la ira|Harper Lee:Matar a un ruiseñor|Giovanni Boccaccio:El decamerón|Benito Pérez Galdós:Fortunata y Jacinta|Leopoldo Alas Clarín:La Regenta",
+"Romance":"Jane Austen:Emma;Sentido y sensibilidad;Mansfield Park;La abadía de Northanger|Elizabeth Gaskell:Norte y sur|Anne Brontë:Agnes Grey;La inquilina de Wildfell Hall|Margaret Mitchell:Lo que el viento se llevó|Gabriel García Márquez:El amor en los tiempos del cólera;Del amor y otros demonios|Diana Gabaldon:Forastera|Jojo Moyes:Yo antes de ti;Después de ti|Nicholas Sparks:El cuaderno de Noah;Un paseo para recordar;Querido John|Colleen Hoover:Romper el círculo;Volver a empezar;Ugly Love;Verity|Ali Hazelwood:La hipótesis del amor;La química del amor|Emily Henry:Beach Read;La gente que conocemos en vacaciones|Sally Rooney:Gente normal;Conversaciones entre amigos|André Aciman:Llámame por tu nombre|Casey McQuiston:Rojo, blanco y sangre azul|Taylor Jenkins Reid:Los siete maridos de Evelyn Hugo|Helen Hoang:La ecuación del amor|Sally Thorne:Cariño, cuánto te odio|E. L. James:Cincuenta sombras de Grey|Anna Todd:After|Mercedes Ron:Culpa mía;Culpa tuya|Elísabet Benavent:En los zapatos de Valeria|Federico Moccia:A tres metros sobre el cielo|Laura Esquivel:Como agua para chocolate|Erich Segal:Love Story",
+"Terror":"Stephen King:Carrie;El resplandor;Cementerio de animales;Misery;El misterio de Salem's Lot;Apocalipsis;Cujo;Doctor Sueño|Edgar Allan Poe:Narraciones extraordinarias;El cuervo|H. P. Lovecraft:La llamada de Cthulhu;En las montañas de la locura;El caso de Charles Dexter Ward|Shirley Jackson:La maldición de Hill House;Siempre hemos vivido en el castillo|Robert Louis Stevenson:El extraño caso del doctor Jekyll y el señor Hyde|Oscar Wilde:El retrato de Dorian Gray|Henry James:Otra vuelta de tuerca|Sheridan Le Fanu:Carmilla|William Peter Blatty:El exorcista|Ira Levin:La semilla del diablo|Anne Rice:Entrevista con el vampiro;Lestat el vampiro|Clive Barker:Libros de sangre|Richard Matheson:Soy leyenda;La casa infernal|Josh Malerman:A ciegas|Mark Z. Danielewski:La casa de hojas|Mariana Enriquez:Nuestra parte de noche;Las cosas que perdimos en el fuego|Joe Hill:El traje del muerto;NOS4A2|Paul Tremblay:Una cabeza llena de fantasmas|Horacio Quiroga:Cuentos de amor de locura y de muerte|Gaston Leroux:El fantasma de la ópera",
+"Aventura":"Julio Verne:Viaje al centro de la Tierra;La vuelta al mundo en ochenta días;La isla misteriosa;Miguel Strogoff;Los hijos del capitán Grant;De la Tierra a la Luna|Alexandre Dumas:Los tres mosqueteros;Veinte años después;El tulipán negro|Daniel Defoe:Robinson Crusoe|Jonathan Swift:Los viajes de Gulliver|Jack London:La llamada de lo salvaje;Colmillo blanco;El lobo de mar|Rudyard Kipling:El libro de la selva;Kim;Capitanes intrépidos|Emilio Salgari:Los tigres de Mompracem;El corsario negro|Walter Scott:Ivanhoe;Rob Roy|H. Rider Haggard:Las minas del rey Salomón;Ella|Arthur Conan Doyle:El mundo perdido|Mark Twain:Las aventuras de Tom Sawyer|James Fenimore Cooper:El último mohicano|Joseph Conrad:El corazón de las tinieblas;Lord Jim|Rafael Sabatini:El capitán Blood;Scaramouche|Baronesa Orczy:La Pimpinela Escarlata|Arturo Pérez-Reverte:El capitán Alatriste|Paulo Coelho:El alquimista|Yann Martel:La vida de Pi|Jon Krakauer:Hacia rutas salvajes",
+"Juvenil":"J. K. Rowling:Harry Potter y la piedra filosofal;Harry Potter y la cámara secreta;Harry Potter y el prisionero de Azkaban;Harry Potter y el cáliz de fuego;Harry Potter y la Orden del Fénix;Harry Potter y el misterio del príncipe;Harry Potter y las reliquias de la muerte|Rick Riordan:El ladrón del rayo;El mar de los monstruos;La maldición del titán|John Green:Buscando a Alaska;Ciudades de papel|Stephen Chbosky:Las ventajas de ser invisible|R. J. Palacio:La lección de August|Markus Zusak:La ladrona de libros|Michael Ende:Momo;La historia interminable|Roald Dahl:Matilda;Charlie y la fábrica de chocolate;Las brujas|C. S. Lewis:El león, la bruja y el armario;El príncipe Caspian|Lucy Maud Montgomery:Ana de las Tejas Verdes|Johanna Spyri:Heidi|Frances Hodgson Burnett:El jardín secreto;La princesita|J. M. Barrie:Peter Pan|Carlo Collodi:Las aventuras de Pinocho|L. Frank Baum:El mago de Oz|S. E. Hinton:Rebeldes|Jay Asher:Por trece razones|Adam Silvera:Al final mueren los dos|Holly Jackson:Asesinato para principiantes",
+"Fantasía":"J. R. R. Tolkien:La comunidad del anillo;Las dos torres;El retorno del rey;El Silmarillion|George R. R. Martin:Juego de tronos;Choque de reyes;Tormenta de espadas;Festín de cuervos;Danza de dragones|Patrick Rothfuss:El temor de un hombre sabio|Sarah J. Maas:Una corte de niebla y furia;Una corte de alas y ruina;Trono de cristal|Brandon Sanderson:El imperio final;El camino de los reyes;Elantris;Warbreaker|Ursula K. Le Guin:Un mago de Terramar;Las tumbas de Atuan|Andrzej Sapkowski:El último deseo;La sangre de los elfos|Neil Gaiman:American Gods;Coraline;Stardust|Terry Pratchett:El color de la magia;Mort|Robert Jordan:El ojo del mundo|Christopher Paolini:Eragon;Eldest|Leigh Bardugo:Sombra y hueso;Seis de cuervos|Rebecca Yarros:Alas de sangre;Alas de hierro|Holly Black:El príncipe cruel|Philip Pullman:La brújula dorada;La daga|Laura Gallego:Memorias de Idhún|Madeline Miller:Circe;La canción de Aquiles",
+"Ciencia ficción":"Frank Herbert:El mesías de Dune;Hijos de Dune|Isaac Asimov:Fundación e Imperio;Segunda Fundación;Yo, robot;El fin de la eternidad;Bóvedas de acero|H. G. Wells:La guerra de los mundos;El hombre invisible;La isla del doctor Moreau|Arthur C. Clarke:2001, una odisea espacial;El fin de la infancia;Cita con Rama|Philip K. Dick:¿Sueñan los androides con ovejas eléctricas?;Ubik;El hombre en el castillo|Ray Bradbury:Crónicas marcianas|William Gibson:Neuromante|Orson Scott Card:El juego de Ender;La voz de los muertos|Ursula K. Le Guin:La mano izquierda de la oscuridad;Los desposeídos|Stanislaw Lem:Solaris|Dan Simmons:Hyperion|Douglas Adams:Guía del autoestopista galáctico|Kurt Vonnegut:Matadero cinco;Cuna de gato|Joe Haldeman:La guerra interminable|Larry Niven:Mundo anillo|Liu Cixin:El problema de los tres cuerpos;El bosque oscuro|Andy Weir:El marciano;Proyecto Hail Mary|Neal Stephenson:Snow Crash|Octavia Butler:Parentesco|Ted Chiang:La historia de tu vida|Michael Crichton:Parque Jurásico|Daniel Keyes:Flores para Algernon",
+"Distopía":"George Orwell:Rebelión en la granja|Aldous Huxley:Un mundo feliz|Yevgueni Zamiatin:Nosotros|Margaret Atwood:El cuento de la criada;Los testamentos;Oryx y Crake|Anthony Burgess:La naranja mecánica|William Golding:El señor de las moscas|Kazuo Ishiguro:Nunca me abandones;Klara y el Sol|Suzanne Collins:En llamas;Sinsajo;Balada de pájaros cantores y serpientes|Veronica Roth:Divergente;Insurgente;Leal|James Dashner:El corredor del laberinto;Las pruebas|Lois Lowry:El dador|José Saramago:Ensayo sobre la ceguera;Ensayo sobre la lucidez|Cormac McCarthy:La carretera|Jack London:El talón de hierro|P. D. James:Hijos de hombres|Agustina Bazterrica:Cadáver exquisito|Ernest Cline:Ready Player One|Marie Lu:Legend|Scott Westerfeld:Los feos|Kiera Cass:La selección|Neal Shusterman:Siega|Emily St. John Mandel:Estación Once|Stephen King:La larga marcha|Sinclair Lewis:Eso no puede pasar aquí",
+"Misterio":"Agatha Christie:Diez negritos;El asesinato de Roger Ackroyd;Muerte en el Nilo;Un cadáver en la biblioteca;Se anuncia un asesinato;El misterioso caso de Styles;Cinco cerditos|Arthur Conan Doyle:El signo de los cuatro;El sabueso de los Baskerville;Las aventuras de Sherlock Holmes|Wilkie Collins:La dama de blanco;La piedra lunar|Edgar Allan Poe:Los crímenes de la calle Morgue|Gaston Leroux:El misterio del cuarto amarillo|Umberto Eco:El nombre de la rosa|Daphne du Maurier:Rebeca;Mi prima Rachel|Raymond Chandler:El sueño eterno;El largo adiós|Dashiell Hammett:El halcón maltés;Cosecha roja|Georges Simenon:Pietr el Letón|G. K. Chesterton:El candor del padre Brown|Dan Brown:El código Da Vinci;Ángeles y demonios|Carlos Ruiz Zafón:El juego del ángel;Marina|Dolores Redondo:El guardián invisible|Donna Tartt:El secreto|Richard Osman:El club del crimen de los jueves|Keigo Higashino:La devoción del sospechoso X|Josephine Tey:La hija del tiempo|Dorothy L. Sayers:Los nueve sastres|Guillermo Martínez:Crímenes imperceptibles",
+"Thriller":"Thomas Harris:El silencio de los corderos;El dragón rojo|Gillian Flynn:Perdida;Heridas abiertas;Lugares oscuros|Paula Hawkins:La chica del tren;Escrito en el agua|Stieg Larsson:Los hombres que no amaban a las mujeres;La chica que soñaba con una cerilla y un bidón de gasolina;La reina en el palacio de las corrientes de aire|Alex Michaelides:La paciente silenciosa|Freida McFadden:La asistenta|Patricia Highsmith:El talento de Mr. Ripley;Extraños en un tren|John le Carré:El espía que surgió del frío;El topo|Frederick Forsyth:Chacal|Ken Follett:El ojo de la aguja|Tom Clancy:La caza del Octubre Rojo|Robert Ludlum:El caso Bourne|John Grisham:La tapadera;El informe Pelícano;Tiempo de matar|Dennis Lehane:Shutter Island;Mystic River|Mario Puzo:El padrino|Juan Gómez-Jurado:Reina roja;Loba negra;Rey blanco|Carmen Mola:La novia gitana|John Katzenbach:El psicoanalista|Harlan Coben:No se lo digas a nadie|S. J. Watson:No confíes en nadie|Lee Child:Zona peligrosa|Mikel Santiago:El mentiroso|Javier Castillo:La chica de nieve",
+"Realismo mágico":"Gabriel García Márquez:El coronel no tiene quien le escriba;Crónica de una muerte anunciada;El otoño del patriarca;La hojarasca;Doce cuentos peregrinos;Los funerales de la Mamá Grande|Juan Rulfo:El llano en llamas|Isabel Allende:Eva Luna;De amor y de sombra;Cuentos de Eva Luna|Alejo Carpentier:El reino de este mundo;Los pasos perdidos|Miguel Ángel Asturias:Hombres de maíz;El señor presidente|Julio Cortázar:Bestiario;Final del juego;Las armas secretas|Jorge Luis Borges:Ficciones;El Aleph|Carlos Fuentes:Aura|José Donoso:El obsceno pájaro de la noche|María Luisa Bombal:La amortajada;La última niebla|Elena Garro:Los recuerdos del porvenir|Salman Rushdie:Hijos de la medianoche;Los versos satánicos|Toni Morrison:Beloved|Haruki Murakami:Kafka en la orilla;Crónica del pájaro que da cuerda al mundo;1Q84|Mijaíl Bulgákov:El maestro y Margarita|Günter Grass:El tambor de hojalata|Italo Calvino:El barón rampante;El vizconde demediado|Angela Carter:Noches en el circo|Samanta Schweblin:Distancia de rescate",
+"Filosofía":"Platón:La República;El banquete;Apología de Sócrates;Fedón|Aristóteles:Ética a Nicómaco;Política;Poética|Séneca:Cartas a Lucilio;Sobre la brevedad de la vida|Epicteto:Manual de vida|San Agustín:Confesiones|Nicolás Maquiavelo:El príncipe|Tomás Moro:Utopía|René Descartes:Discurso del método;Meditaciones metafísicas|Baruch Spinoza:Ética|Jean-Jacques Rousseau:El contrato social|Immanuel Kant:Crítica de la razón pura|Friedrich Nietzsche:Así habló Zaratustra;Más allá del bien y del mal;La genealogía de la moral|Arthur Schopenhauer:El mundo como voluntad y representación|Søren Kierkegaard:Temor y temblor|John Stuart Mill:Sobre la libertad|Jean-Paul Sartre:La náusea;El ser y la nada|Albert Camus:El hombre rebelde|Simone de Beauvoir:El segundo sexo|Hannah Arendt:La condición humana;Eichmann en Jerusalén|Michel Foucault:Vigilar y castigar|Lao-Tse:Tao Te Ching|Confucio:Analectas|Jostein Gaarder:El mundo de Sofía|Fernando Savater:Ética para Amador|Byung-Chul Han:La sociedad del cansancio",
+"Historia":"Heródoto:Historias|Tucídides:Historia de la guerra del Peloponeso|Plutarco:Vidas paralelas|Julio César:La guerra de las Galias|Tácito:Anales|Suetonio:Vidas de los doce césares|Edward Gibbon:Decadencia y caída del Imperio romano|Yuval Noah Harari:Homo Deus|Jared Diamond:Armas, gérmenes y acero;Colapso|Mary Beard:SPQR|Irene Vallejo:El infinito en un junco|Eric Hobsbawm:La era de la revolución;La era del capital;La era del imperio;Historia del siglo XX|Eduardo Galeano:Las venas abiertas de América Latina;Memoria del fuego|Barbara Tuchman:Los cañones de agosto|Antony Beevor:Stalingrado;Berlín, la caída|Peter Frankopan:El corazón del mundo|Dee Brown:Enterrad mi corazón en Wounded Knee|Svetlana Alexiévich:Voces de Chernóbil;La guerra no tiene rostro de mujer|Primo Levi:Si esto es un hombre|Viktor Frankl:El hombre en busca de sentido|Aleksandr Solzhenitsyn:Archipiélago Gulag|Howard Zinn:La otra historia de los Estados Unidos|Stefan Zweig:Momentos estelares de la humanidad;El mundo de ayer;María Antonieta|Germán Arciniegas:Biografía del Caribe",
+"Poesía":"Pablo Neruda:Veinte poemas de amor y una canción desesperada;Canto general;Cien sonetos de amor;Residencia en la tierra|Gabriela Mistral:Desolación;Tala|César Vallejo:Los heraldos negros;Trilce|Federico García Lorca:Romancero gitano;Poeta en Nueva York|Antonio Machado:Campos de Castilla;Soledades|Miguel Hernández:El rayo que no cesa|Juan Ramón Jiménez:Platero y yo|Gustavo Adolfo Bécquer:Rimas y leyendas|Rubén Darío:Azul;Prosas profanas|José Asunción Silva:De sobremesa|Octavio Paz:Libertad bajo palabra|Mario Benedetti:Inventario|Alejandra Pizarnik:Árbol de Diana|Sor Juana Inés de la Cruz:Primero sueño|José Martí:Versos sencillos|Walt Whitman:Hojas de hierba|Emily Dickinson:Poemas|Charles Baudelaire:Las flores del mal|Arthur Rimbaud:Una temporada en el infierno|Rainer Maria Rilke:Elegías de Duino;Cartas a un joven poeta|T. S. Eliot:La tierra baldía|Fernando Pessoa:Libro del desasosiego|Safo:Fragmentos|Rumi:Masnavi|Rupi Kaur:Otras maneras de usar la boca|Meira Delmar:Alba de olvido",
+"Desarrollo personal":"James Clear:Hábitos atómicos|Stephen Covey:Los 7 hábitos de la gente altamente efectiva|Dale Carnegie:Cómo ganar amigos e influir sobre las personas|Robert Kiyosaki:Padre rico, padre pobre|Napoleon Hill:Piense y hágase rico|Daniel Kahneman:Pensar rápido, pensar despacio|Daniel Goleman:Inteligencia emocional|Charles Duhigg:El poder de los hábitos|Carol Dweck:Mindset|Cal Newport:Céntrate;Minimalismo digital|Greg McKeown:Esencialismo|Mark Manson:El sutil arte de que casi todo te importe una mierda|Eckhart Tolle:El poder del ahora|Miguel Ruiz:Los cuatro acuerdos|Robin Sharma:El monje que vendió su Ferrari|Spencer Johnson:¿Quién se ha llevado mi queso?|Héctor García:Ikigai|Marie Kondo:La magia del orden|Susan Cain:El poder de los introvertidos|Angela Duckworth:Grit|Mihaly Csikszentmihalyi:Fluir|Brené Brown:Los dones de la imperfección|Hal Elrod:Mañanas milagrosas|Morgan Housel:La psicología del dinero|Julia Cameron:El camino del artista|Elizabeth Gilbert:Libera tu magia|Walter Riso:Amar o depender|Marian Rojas Estapé:Cómo hacer que te pasen cosas buenas|David Allen:Organízate con eficacia"
+};
+const ya=new Set(libros.map(b=>b[0]));
+for(const [g,t] of Object.entries(mas))for(const bloque of t.split("|")){const [a,l]=bloque.split(":");for(const n of l.split(";"))if(!ya.has(n)){ya.add(n);libros.push([n,a,g,""])}}
+const estados=["Por leer","Leyendo","Leído","Abandonado"];
+const cats=["Romance","Trama","Personajes","Spice"];
+let tope=48,datos={},genero="Todos",busca="",actual=null;
+try{datos=JSON.parse(localStorage.getItem("alejandria"))||{}}catch(e){}
+const guardar=()=>{try{localStorage.setItem("alejandria",JSON.stringify(datos))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const vistas=[["inicio","Inicio"],["explorar","Explorar"],["estanteria","Estantería"],["diario","Diario"]];
+const tonos=["#6b3f2a","#7a3b4e","#2f5d50","#31456e","#5a2331","#8a6a2f","#4a3b73","#1f5268"];
+function cielo(){
+ const c=$("#lienzo");if(!c)return;
+ const w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext("2d");
+ let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ const remolinos=[[.28*w,.24*h,110,1],[.62*w,.34*h,140,-1],[.9*w,.66*h,90,1]];
+ const astros=[[.1,.14,34],[.44,.1,22],[.74,.13,26],[.88,.3,48],[.14,.62,18],[.52,.72,16]].map(([x,y,t])=>[x*w,y*h,t]);
+ const azules=["#14255c","#1f3f8a","#2f62ad","#5b8fc7","#1a2f70","#9dbdd8"];
+ g.fillStyle="#0d1740";g.fillRect(0,0,w,h);g.lineCap="round";g.lineWidth=3.2;
+ for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=9){
+  const px=x+r()*8,py=y+r()*8;let dx=1,dy=Math.sin(px/90)*.6,color=azules[r()*(r()<.9?5:6)|0];
+  for(const [cx,cy,t,d] of remolinos){const ax=px-cx,ay=py-cy,l=Math.hypot(ax,ay)||1,f=Math.exp(-l*l/(t*t))*5;dx+=-ay/l*f*d;dy+=ax/l*f*d}
+  for(const [cx,cy,t] of astros){const ax=px-cx,ay=py-cy,l=Math.hypot(ax,ay)||1;if(l<t*1.8){dx=-ay/l;dy=ax/l;color=l<t*.55?"#ffe58a":l<t?"#e8b93c":l<t*1.4?"#b9c77a":"#6f9fc0"}}
+  const m=Math.hypot(dx,dy)||1;g.strokeStyle=color;g.beginPath();g.moveTo(px,py);g.lineTo(px+dx/m*11,py+dy/m*11);g.stroke();
+ }
+}
+addEventListener("resize",cielo);
+
+function fichas(){
+ const l=libros.map((b,i)=>[b,i]).filter(([b])=>(genero==="Todos"||b[2]===genero)&&(b[0]+" "+b[1]).toLowerCase().includes(busca.toLowerCase()));
+ $("#fichas").innerHTML=l.slice(0,tope).map(([b,i])=>`<article class="ficha"><div class="tapa" style="background:${tonos[i%8]}">${b[0]}</div><p>${b[1]} · ${b[2]}</p>${b[3]?`<p>${b[3]}</p>`:""}<button data-add="${i}">${datos[i]?"Abrir diario":"Añadir a mi estantería"}</button></article>`).join("")||"<p>Ningún libro coincide. Prueba otro título o autor.</p>";
+ $("#mas").innerHTML=l.length>tope?`<button id="vermas">Ver más (${l.length-tope})</button>`:"";
+}
+function pintar(){
+ const h=location.hash.slice(1),v=[...vistas.map(x=>x[0]),"autores","estadisticas","cuenta"].includes(h)?h:"inicio";
+ $("#nav").innerHTML=vistas.map(([id,n])=>`<a href="#${id}" class="${id===v?"on":""}">${n}</a>`).join("");
+ const a=$("#app"),mios=Object.keys(datos);
+ if(v==="inicio"){
+  a.innerHTML=`<section class="cielo"><canvas id="lienzo" aria-hidden="true"></canvas><h1>Alejandría<br>Library</h1><p>Descubre libros y guarda lo que cada uno te deja.</p><a class="btn" href="#explorar">Explorar el catálogo</a><div class="repisa" aria-hidden="true">${Array.from({length:60},(_,i)=>`<i style="height:${46+i*37%34}px;background:${tonos[i*5%8]}"></i>`).join("")}</div></section><nav class="entradas" aria-label="Apartados">${[["explorar","Explorar","El catálogo de libros"],["autores","Autores","Busca por quien escribe"],["estanteria","Mi estantería","Tus libros ordenados por estado"],["diario","Book Journal","Progreso, estrellas, frases y reflexiones"],["estadisticas","Estadísticas","Tu año de lectura"],["cuenta","Cuenta y privacidad","Quién puede ver tus notas"]].map(([id,n,d])=>`<a href="#${id}"><h3>${n}</h3><small>${d}</small></a>`).join("")}</nav><h2>Géneros</h2><div class="generos">${[...new Set(libros.map(b=>b[2]))].map(g=>`<button data-genero="${g}">${g}</button>`).join("")}</div>`;
+  cielo();
+ }else if(v==="autores"){
+  a.innerHTML=`<h2>Autores</h2>`+[...new Set(libros.map(b=>b[1]))].sort((x,y)=>x.localeCompare(y,"es")).map(n=>`<div class="fila"><button data-autor="${n}">${n}</button><small>${libros.filter(b=>b[1]===n).map(b=>b[0]).join(", ")}</small></div>`).join("");
+ }else if(v==="estadisticas"){
+  const n=e=>mios.filter(i=>datos[i].estado===e).length;
+  a.innerHTML=`<h2>Estadísticas</h2>`+[["Libros en tu estantería",mios.length],...estados.map(e=>[e,n(e)])].map(([t,c])=>`<div class="fila"><span>${t}</span><span>${c}</span></div>`).join("");
+ }else if(v==="cuenta"){
+  a.innerHTML=`<h2>Cuenta y privacidad</h2><p>Todavía no hay cuentas. En este prototipo, lo que escribes se guarda solo en este navegador.</p><p>El registro y el acceso privado son la siguiente etapa.</p>`;
+ }else if(v==="explorar"){
+  a.innerHTML=`<h2>Explorar</h2><div class="dos"><input id="busca" placeholder="Buscar título o autor" aria-label="Buscar título o autor" value="${esc(busca)}"><select id="genero" aria-label="Género">${["Todos",...new Set(libros.map(b=>b[2]))].map(g=>`<option ${g===genero?"selected":""}>${g}</option>`).join("")}</select></div><div class="grid" id="fichas"></div><p id="mas" style="margin-top:32px"></p>`;
+  fichas();
+ }else if(v==="estanteria"){
+  a.innerHTML=`<h2>Mi estantería</h2>`+(mios.length?estados.map(e=>{const l=mios.filter(i=>datos[i].estado===e);return l.length?`<div class="estante"><h3>${e}</h3>${l.map(i=>`<div class="fila"><span>${libros[i][0]}</span><small>${libros[i][1]}</small></div>`).join("")}</div>`:""}).join(""):`<p>Tu estantería está vacía.</p><a class="btn" href="#explorar">Añadir un libro</a>`);
+ }else{
+  if(!datos[actual])actual=mios[0]??null;
+  if(actual===null){a.innerHTML=`<h2>Diario</h2><p>Añade un libro para empezar tu diario.</p><a class="btn" href="#explorar">Añadir un libro</a>`;return}
+  const d=datos[actual];
+  const campo=(k,n,t,extra="")=>`<div><label for="${k}">${n}</label><input id="${k}" data-k="${k}" type="${t}" ${extra} value="${esc(d[k])}"></div>`;
+  a.innerHTML=`<h2>Diario</h2><select id="libro" aria-label="Libro">${mios.map(i=>`<option value="${i}" ${i==actual?"selected":""}>${libros[i][0]}</option>`).join("")}</select>
+  <label for="estado">Estado</label><select id="estado" data-k="estado">${estados.map(e=>`<option ${e===d.estado?"selected":""}>${e}</option>`).join("")}</select>
+  <div class="dos">${campo("inicio","Fecha de inicio","date")}${campo("fin","Fecha de finalización","date")}${campo("avance","Progreso (%)","number",'min="0" max="100"')}</div>
+  <div class="barra"><i id="barra" style="width:${Math.min(100,+d.avance||0)}%"></i></div>
+  ${cats.map(c=>`<div class="estrellas"><span>${c}</span><span>${[1,2,3,4,5].map(n=>`<button class="${n<=(d[c]||0)?"on":""}" data-cat="${c}" data-n="${n}" aria-label="${c}: ${n} de 5">★</button>`).join("")}</span></div>`).join("")}
+  <label for="frases">Frases favoritas</label><textarea id="frases" data-k="frases" maxlength="500">${esc(d.frases)}</textarea>
+  <label for="reflexion">Reflexiones</label><textarea id="reflexion" data-k="reflexion">${esc(d.reflexion)}</textarea>
+  <p style="margin-top:28px"><button class="sec" id="quitar">Quitar de mi estantería</button></p>`;
+ }
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="vermas"){tope+=48;fichas()}
+ else if(b.dataset.autor){busca=b.dataset.autor;genero="Todos";location.hash="explorar"}
+ else if(b.dataset.genero){genero=b.dataset.genero;busca="";location.hash="explorar"}
+ else if(b.dataset.add!==undefined){const i=b.dataset.add;actual=i;
+  if(!datos[i]){datos[i]={estado:"Por leer"};guardar();fichas()}else location.hash="diario";}
+ else if(b.dataset.cat){datos[actual][b.dataset.cat]=+b.dataset.n;guardar();
+  b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=+b.dataset.n))}
+ else if(b.id==="quitar"){if(b.dataset.ok){delete datos[actual];actual=null;guardar();pintar()}else{b.dataset.ok=1;b.textContent="Confirmar: se borran sus notas"}}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.id==="busca"){tope=48;busca=t.value;fichas()}
+ else if(t.id==="genero"){tope=48;genero=t.value;fichas()}
+ else if(t.id==="libro"){actual=t.value;pintar()}
+ else if(t.dataset.k){datos[actual][t.dataset.k]=t.value;guardar();
+  if(t.dataset.k==="avance")$("#barra").style.width=Math.min(100,Math.max(0,+t.value||0))+"%"}
+});
+addEventListener("hashchange",()=>{pintar();scrollTo(0,0)});
+pintar();
+</script>
+</body>
+</html>
